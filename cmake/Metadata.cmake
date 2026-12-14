@@ -105,8 +105,18 @@ else ()
 endif ()
 
 # Make sure repo is displayed even if builders hides environment variables.
-string(REGEX REPLACE "([a-zA-Z0-9/-])" "\\1 " pkg_repo_display  ${pkg_repo})
-message(STATUS "Selected upload repository: ${pkg_repo_display}")
+if (NOT "${pkg_repo}" STREQUAL "")
+  string(REGEX REPLACE
+    "([a-zA-Z0-9/-])"
+    "\\1 "
+    pkg_repo_display
+    "${pkg_repo}"
+  )
+  message(STATUS "Selected upload repository: ${pkg_repo_display}")
+else ()
+  set(pkg_repo_display "none")
+  message(STATUS "No upload repository configured (local build)")
+endif ()
 
 # pkg_semver: Complete version including pre-release tag and build info
 # for untagged builds.
@@ -149,12 +159,17 @@ string(CONCAT pkg_tarname
   "_${plugin_target}-${plugin_target_version}-${_pkg_arch}"
 )
 
-# pkg_tarball_url: Tarball location at cloudsmith
-string(CONCAT pkg_tarball_url
-  "https://dl.cloudsmith.io/public/${pkg_repo}/raw"
-  "/names/${pkg_displayname}-tarball/versions/${pkg_semver}"
-  "/${pkg_tarname}.tar.gz"
-)
+# pkg_tarball_url: Tarball location at Cloudsmith.
+# Only generate a URL when a repository is configured.
+if (NOT "${pkg_repo}" STREQUAL "")
+  string(CONCAT pkg_tarball_url
+    "https://dl.cloudsmith.io/public/${pkg_repo}/raw"
+    "/names/${pkg_displayname}-tarball/versions/${pkg_semver}"
+    "/${pkg_tarname}.tar.gz"
+  )
+else ()
+  set(pkg_tarball_url "")
+endif ()
 
 # pkg_python: python command
 find_program(PY_WRAPPER py) # (at least) appveyor build machines
