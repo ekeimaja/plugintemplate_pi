@@ -77,8 +77,13 @@ bool PluginTemplatePi::DeInit()
     return true;
 }
 
-int PluginTemplatePi::GetAPIVersionMajor() { return 1; }
-int PluginTemplatePi::GetAPIVersionMinor() { return 21; }
+int PluginTemplatePi::GetAPIVersionMajor() { return atoi(API_VERSION); }
+
+int PluginTemplatePi::GetAPIVersionMinor() {
+  std::string v(API_VERSION);
+  size_t dotpos = v.find('.');
+  return atoi(v.substr(dotpos + 1).c_str());
+}
 int PluginTemplatePi::GetPlugInVersionMajor() { return PLUGIN_VERSION_MAJOR; }
 int PluginTemplatePi::GetPlugInVersionMinor() { return PLUGIN_VERSION_MINOR; }
 int PluginTemplatePi::GetPlugInVersionPatch() { return PLUGIN_VERSION_PATCH; }
